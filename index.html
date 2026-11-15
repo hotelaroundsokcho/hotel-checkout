@@ -2,605 +2,368 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mobile Check-out — Hotel Around Sokcho</title>
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#E6EAED">
+<script>/* 환경 판별: DEV(checkout-dev) 또는 로컬 미리보기일 때만 true. 그 외(PROD)는 항상 false */
+var IS_DEV=(function(){var d=false;try{d=/checkout-dev/i.test(location.pathname)||location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.protocol==="file:";}catch(e){}try{if(d)document.documentElement.className+=" is-dev";}catch(e){}return d;})();</script>
+<title>Mobile Check-out — HotelAround Sokcho</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+/* 시간대 테마 (가이드·체크인과 동일: 새벽 04–08 · 낮 08–17 · 일몰 17–20 · 밤 20–04, 서울 기준, ?time= 확인용) */
+var PHASES=['dawn','day','dusk','night'],PHASE_THEME={dawn:'#D4D2E8',day:'#E6EAED',dusk:'#E3CFD6',night:'#15222F'};
+function seoulNow(){try{return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));}catch(e){return new Date();}}
+function phaseOf(h){if(h>=4&&h<8)return 'dawn';if(h>=8&&h<17)return 'day';if(h>=17&&h<20)return 'dusk';return 'night';}
+function applyPhase(){var p=null;try{var q=new URLSearchParams(location.search).get('time');p=PHASES.indexOf(q)>-1?q:null;}catch(e){}if(!p)p=phaseOf(seoulNow().getHours());document.documentElement.setAttribute('data-time',p);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',PHASE_THEME[p]);}
+applyPhase();
+</script>
 <style>
-:root {
---esp:#2C1810; --mah:#5C3317; --ter:#8B5E3C; --car:#B8895A;
---sand:#D4B896; --parch:#EDE0D0; --cream:#F5EFE6; --ivory:#FAF7F3; --ww:#FFFCF9;
---gold:#C9973A; --gl:#F5EAD2;
---tp:#2C1810; --ts:#6B4C35; --tm:#A08060; --th:#C4A882;
---bd:rgba(44,24,16,0.10); --bdw:rgba(44,24,16,0.18); --bdf:#C9973A;
---warn:#8B3A2C; --warnBg:#FFF0EC;
---r:16px; --rm:10px; --rs:8px;
+/* ── DEV BANNER ── */
+#dev-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;background:#8B3A2C;color:#fff;font-family:var(--f);font-size:12px;font-weight:600;letter-spacing:.06em;text-align:center;padding:8px 16px;pointer-events:none;}
+html.is-dev #dev-banner{display:block;}
+html.is-dev body{padding-top:36px;}
+:root{
+--f:'Pretendard Variable','Pretendard','Noto Sans KR','Noto Sans SC','PingFang SC','Microsoft YaHei','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+--fm:'IBM Plex Mono','Pretendard Variable','Pretendard','Noto Sans KR',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+--bg:#E6EAED;--paper:#F8F8F8;--ink:#203341;--ink2:#4A5B68;--ink3:#566877;
+--line:rgba(32,51,65,.12);--line2:rgba(32,51,65,.22);
+--fill:#203341;--on-fill:#F2F5F7;--on-fill-soft:#B7C5CE;--fill-hover:#2B4554;--band:#203341;
+--amber:#E9B565;--amber-ink:#1B2A36;
+--alert:#7F5210;--alert-bg:#F5EBD8;--alert-ink:#4E3208;--alert-line:rgba(127,82,16,.28);--alert-soft:rgba(127,82,16,.08);
+--ok:#2E7A67;--mark:#D3E4E8;--mark-ink:#17303F;--ring:#78909E;--focus:#2B6C8F;--focus-ring:rgba(43,108,143,.18);
+--err:#8B2E2E;--err-ring:rgba(139,46,46,.14);--err-bg:#F7E6E3;--err-ink:#7A2C2C;
+--ph:#5E707C;--dis-bg:#DDE3E7;--dis-ink:#7B8C98;--seg:#D9DFE3;--track:rgba(32,51,65,.14);--input-focus:#fff;
+--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23566877' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+--shadow:0 1px 2px rgba(32,51,65,.06),0 10px 28px rgba(32,51,65,.06);
+color-scheme:light;
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { scroll-behavior: smooth; }
-
-body {
-font-family: 'DM Sans', -apple-system, sans-serif;
-background: var(--cream);
-color: var(--tp);
-min-height: 100vh;
-max-width: 480px;
-margin: 0 auto;
-overflow-x: hidden;
+:root[data-time="dawn"]{
+--bg:#E5E5EE;--paper:#F8F8FC;--ink:#232A4A;--ink2:#4C5476;--ink3:#596183;
+--line:rgba(35,42,74,.12);--line2:rgba(35,42,74,.22);
+--fill:#2B3358;--on-fill:#F4F5FA;--on-fill-soft:#C0C6E0;--fill-hover:#394272;--band:#2B3358;
+--amber:#EDB872;--amber-ink:#1F2440;
+--alert:#80531A;--alert-bg:#F5EBDE;--alert-line:rgba(128,83,26,.28);--alert-soft:rgba(128,83,26,.08);
+--mark:#D6D9F0;--mark-ink:#1E2547;--ring:#9AA0C4;--focus:#4A55A8;--focus-ring:rgba(74,85,168,.2);
+--seg:#D4D2E8;--track:rgba(35,42,74,.14);
+--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23596183' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+--shadow:0 1px 2px rgba(35,42,74,.06),0 10px 28px rgba(35,42,74,.06);
 }
-
-/* ── LANG TOGGLE ── */
-.lang-bar {
-display: flex; justify-content: flex-end; gap: 8px;
-padding: 14px 20px 0;
+:root[data-time="dusk"]{
+--bg:#EBE3E6;--paper:#FAF7F8;--ink:#2C2438;--ink2:#5A4C68;--ink3:#6C5E78;
+--line:rgba(44,36,56,.12);--line2:rgba(44,36,56,.22);
+--fill:#3A2D4A;--on-fill:#F8F3F6;--on-fill-soft:#D2C3D6;--fill-hover:#4B3B5E;--band:#3A2D4A;
+--amber:#F0B66B;--amber-ink:#2A1D33;
+--alert:#7C4C12;--alert-bg:#F7EADB;--alert-line:rgba(124,76,18,.28);--alert-soft:rgba(124,76,18,.08);
+--mark:#EBD6DE;--mark-ink:#2D2038;--ring:#B39AB0;--focus:#7A4A8E;--focus-ring:rgba(122,74,142,.2);
+--seg:#E3CFD6;--track:rgba(44,36,56,.14);
+--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236C5E78' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+--shadow:0 1px 2px rgba(44,36,56,.06),0 10px 28px rgba(44,36,56,.06);
 }
-.lang-btn {
-font-family: 'DM Sans', sans-serif;
-font-size: 11px; font-weight: 500;
-letter-spacing: .10em;
-color: rgba(44,24,16,.38);
-background: none;
-border: .5px solid rgba(44,24,16,.18);
-border-radius: 20px; padding: 5px 13px;
-cursor: pointer; transition: all .2s;
+:root[data-time="night"]{
+--bg:#15222F;--paper:#1D2E3E;--ink:#E8EDF1;--ink2:#B5C2CD;--ink3:#93A3B1;
+--line:rgba(232,237,241,.12);--line2:rgba(232,237,241,.26);
+--fill:#44708A;--on-fill:#F2F5F7;--on-fill-soft:#C3D1DB;--fill-hover:#4F7E9B;--band:#0E1A25;
+--amber:#EDBB72;--amber-ink:#1B2A36;
+--alert:#F0C27E;--alert-bg:rgba(233,181,101,.12);--alert-ink:#F3E3C8;--alert-line:rgba(240,194,126,.3);--alert-soft:rgba(240,194,126,.1);
+--ok:#6CC3A8;--mark:#2B4A5A;--mark-ink:#E8F2F5;--ring:#8196A7;--focus:#8CC8EE;--focus-ring:rgba(140,200,238,.28);
+--err:#F5A3A3;--err-ring:rgba(245,163,163,.22);--err-bg:rgba(245,163,163,.12);--err-ink:#F7C4C4;
+--ph:#8396A5;--dis-bg:#1A2937;--dis-ink:#6F8393;--seg:#0D1822;--track:rgba(232,237,241,.16);--input-focus:#243849;
+--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2393A3B1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+--shadow:0 0 0 1px rgba(232,237,241,.06);
+color-scheme:dark;
 }
-.lang-btn.active { color: var(--mah); border-color: var(--car); font-weight: 600; }
-
-/* ── HEADER ── */
-.hdr {
-background: var(--esp);
-position: relative; overflow: hidden;
-}
-.hdr-tex {
-position: absolute; inset: 0;
-background:
-radial-gradient(ellipse 200px 160px at 90% -20%, rgba(201,151,58,.12), transparent 70%),
-radial-gradient(ellipse 160px 200px at -10% 110%, rgba(184,137,90,.08), transparent 70%);
-pointer-events: none;
-}
-.hdr-in {
-padding: 28px 24px 22px;
-position: relative; z-index: 1;
-}
-.eye {
-font-family: 'DM Sans', sans-serif;
-font-size: 11px; font-weight: 500;
-letter-spacing: .18em; text-transform: uppercase;
-color: var(--gold); margin-bottom: 10px;
-}
-.htit {
-font-family: 'Playfair Display', Georgia, serif;
-font-size: 32px; font-weight: 400; font-style: italic;
-color: var(--ww); line-height: 1.14; margin-bottom: 6px;
-}
-.hsub {
-font-family: 'DM Sans', sans-serif;
-font-size: 12px; font-weight: 300;
-color: rgba(255,255,255,.38); letter-spacing: .04em;
-}
-
-/* ── PROGRESS ── */
-.prog-wrap {
-background: rgba(0,0,0,.22);
-padding: 14px 24px 16px;
-position: relative; z-index: 1;
-}
-.step-track { display: flex; align-items: center; }
-.sdot {
-width: 26px; height: 26px; border-radius: 50%;
-display: flex; align-items: center; justify-content: center;
-font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
-flex-shrink: 0; transition: all .3s;
-background: rgba(255,255,255,.07);
-color: rgba(255,255,255,.28);
-border: .5px solid rgba(255,255,255,.10);
-}
-.sdot.act { background: var(--gold); color: var(--esp); border-color: var(--gold); font-weight: 600; }
-.sdot.done { background: rgba(201,151,58,.18); color: var(--gold); border-color: rgba(201,151,58,.35); }
-.sline { flex: 1; height: .5px; background: rgba(255,255,255,.08); transition: background .35s; }
-.sline.done { background: rgba(201,151,58,.30); }
-.prog-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-.plabel { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: .06em; color: rgba(255,255,255,.35); }
-.plabel span { color: var(--gold); }
-.pbar-w { width: 80px; height: 2px; background: rgba(255,255,255,.10); border-radius: 2px; overflow: hidden; }
-.pbar { height: 100%; background: var(--gold); border-radius: 2px; transition: width .4s ease; }
-
-/* ── SECTIONS ── */
-.sw { padding: 0 20px 100px; }
-.sec { display: none; animation: fu .28s ease; }
-.sec.active { display: block; }
-@keyframes fu { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-
-.sh { padding: 24px 0 16px; }
-.seye {
-font-family: 'DM Sans', sans-serif;
-font-size: 11px; font-weight: 500;
-letter-spacing: .12em; text-transform: uppercase;
-color: var(--car); margin-bottom: 8px;
-}
-.stit {
-font-family: 'Playfair Display', serif;
-font-size: 24px; font-weight: 400;
-color: var(--esp); line-height: 1.2;
-}
-.sdesc {
-font-family: 'DM Sans', sans-serif;
-font-size: 13px; font-weight: 300;
-color: var(--ts); margin-top: 6px; line-height: 1.65;
-}
-
-/* ── FORM ── */
-.fg { margin-bottom: 16px; }
-.fl {
-font-family: 'DM Sans', sans-serif;
-font-size: 12px; font-weight: 500;
-letter-spacing: .04em; color: var(--ts);
-margin-bottom: 7px; display: block;
-}
-.fl .req { color: var(--gold); margin-left: 2px; }
-.fi {
-width: 100%;
-background: var(--ivory);
-border: 1px solid var(--bd);
-border-radius: var(--rm);
-padding: 16px;
-font-family: 'DM Sans', sans-serif;
-font-size: 16px; font-weight: 400;
-color: var(--tp); outline: none;
-transition: border-color .2s, box-shadow .2s;
--webkit-appearance: none; appearance: none;
-}
-.fi::placeholder { color: var(--th); font-weight: 300; }
-.fi:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,151,58,.13); background: var(--ww); }
-.fi.error { border-color: var(--warn); }
-textarea.fi { resize: none; min-height: 90px; line-height: 1.65; }
-
-/* select 전용 (기존 .fi 스타일 상속 + 커스텀 화살표) */
-select.fi {
-background-image: linear-gradient(45deg, transparent 50%, var(--ts) 50%), linear-gradient(135deg, var(--ts) 50%, transparent 50%);
-background-position: calc(100% - 22px) center, calc(100% - 17px) center;
-background-size: 5px 5px, 5px 5px;
-background-repeat: no-repeat;
-cursor: pointer;
-}
-select.fi:disabled { color: var(--th); cursor: not-allowed; background-color: var(--parch); }
-.room-select-row { display: flex; gap: 10px; }
-.room-select-row .fg { flex: 1; margin-bottom: 0; }
-.room-status-note { font-size: 11px; color: var(--tm); margin-top: 7px; letter-spacing: .02em; }
-.room-status-note.warn { color: var(--warn); }
-
-/* ── OPTIONS (라디오 카드) ── */
-.opt-group { display: flex; flex-direction: column; gap: 10px; }
-.opt-item {
-background: var(--ivory);
-border: 1px solid var(--bd);
-border-radius: var(--rm);
-padding: 16px;
-cursor: pointer;
-transition: all .2s;
-display: flex; align-items: center; gap: 14px;
-}
-.opt-item:active { transform: scale(.98); }
-.opt-item.selected {
-background: var(--gl);
-border-color: var(--gold);
-box-shadow: 0 0 0 1.5px var(--gold);
-}
-.opt-item.selected-warn {
-background: var(--warnBg);
-border-color: var(--warn);
-box-shadow: 0 0 0 1.5px var(--warn);
-}
-.opt-radio {
-width: 20px; height: 20px;
-border: 1.5px solid var(--bd);
-border-radius: 50%; flex-shrink: 0;
-display: flex; align-items: center; justify-content: center;
-transition: all .2s;
-}
-.opt-item.selected .opt-radio {
-border-color: var(--gold); background: var(--gold);
-}
-.opt-item.selected .opt-radio::after {
-content: ''; width: 8px; height: 8px;
-background: var(--ww); border-radius: 50%;
-}
-.opt-item.selected-warn .opt-radio {
-border-color: var(--warn); background: var(--warn);
-}
-.opt-item.selected-warn .opt-radio::after {
-content: ''; width: 8px; height: 8px;
-background: var(--ww); border-radius: 50%;
-}
-.opt-lbl { font-size: 15px; font-weight: 500; color: var(--tp); }
-.opt-lbl small { display: block; font-size: 12px; font-weight: 300; color: var(--ts); margin-top: 3px; letter-spacing: .04em; }
-.opt-lbl.warn-txt small { color: var(--warn); }
-
-/* 조건부 textarea */
-.cond-detail { margin-top: 12px; display: none; animation: fu .25s ease; }
-.cond-detail.show { display: block; }
-
-/* ── STAR RATING ── */
-.star-row { display: flex; justify-content: center; gap: 14px; padding: 16px 0 4px; }
-.star { font-size: 38px; cursor: pointer; opacity: .25; transition: transform .15s, opacity .15s; user-select: none; }
-.star.lit { opacity: 1; }
-.star:active { transform: scale(1.2); }
-.star-label { text-align: center; font-size: 14px; color: var(--tm); min-height: 22px; letter-spacing: .04em; }
-
-/* ── ERROR ── */
-.emsg { color: var(--warn); font-size: 12px; margin-top: 6px; display: none; font-weight: 400; }
-.emsg.show { display: block; }
-
-/* ── NAV BUTTONS ── */
-.nav { display: flex; gap: 10px; margin-top: 22px; }
-.bprev {
-flex: 0 0 auto; padding: 15px 18px;
-background: transparent;
-border: 1px solid var(--bd);
-border-radius: var(--rm);
-color: var(--tm);
-font-family: 'DM Sans', sans-serif;
-font-size: 15px; cursor: pointer; transition: all .2s;
-}
-.bprev:hover { border-color: var(--car); color: var(--mah); }
-.bnext {
-flex: 1; padding: 16px 24px;
-background: var(--esp); border: none;
-border-radius: var(--rm);
-color: var(--ww);
-font-family: 'DM Sans', sans-serif;
-font-size: 15px; font-weight: 500;
-letter-spacing: .06em; cursor: pointer;
-transition: all .2s;
-display: flex; align-items: center; justify-content: center; gap: 8px;
-}
-.bnext:hover { background: var(--mah); transform: translateY(-1px); box-shadow: 0 8px 20px rgba(44,24,16,.18); }
-.bsub {
-width: 100%; padding: 18px 24px;
-background: var(--gold); border: none;
-border-radius: var(--rm);
-color: var(--esp);
-font-family: 'DM Sans', sans-serif;
-font-size: 16px; font-weight: 600;
-letter-spacing: .06em; cursor: pointer;
-transition: all .2s; margin-top: 22px;
-}
-.bsub:hover { background: var(--car); transform: translateY(-1px); box-shadow: 0 10px 28px rgba(201,151,58,.30); }
-.bsub:disabled { background: var(--parch); color: var(--th); cursor: not-allowed; transform: none; box-shadow: none; }
-.spinner {
-display: inline-block; width: 15px; height: 15px;
-border: 2px solid rgba(44,24,16,.2); border-top-color: var(--esp);
-border-radius: 50%; animation: spin .75s linear infinite;
-margin-right: 7px; vertical-align: middle;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── SUCCESS ── */
-#success-screen { display: none; padding: 32px 0 20px; animation: fu .5s ease; }
-#success-screen.show { display: block; }
-.suc-icon {
-width: 72px; height: 72px;
-background: var(--gl);
-border: 1px solid rgba(201,151,58,.35);
-border-radius: 50%; margin: 0 auto 22px;
-display: flex; align-items: center; justify-content: center;
-font-size: 32px;
-}
-.suc-tit {
-font-family: 'Playfair Display', serif;
-font-size: 34px; font-weight: 400; font-style: italic;
-color: var(--esp); text-align: center; margin-bottom: 8px;
-}
-.suc-sub {
-font-size: 14px; color: var(--ts); text-align: center;
-line-height: 1.75; margin-bottom: 28px;
-}
-
-/* 객실 카드 */
-.room-card {
-background: var(--gl);
-border: 1px solid rgba(201,151,58,.35);
-border-radius: var(--r); padding: 22px;
-text-align: center; margin-bottom: 20px;
-}
-.room-num {
-font-family: 'Playfair Display', serif;
-font-size: 48px; font-weight: 400;
-color: var(--gold); line-height: 1; margin-bottom: 4px;
-}
-.room-lbl { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--tm); }
-.room-time { margin-top: 14px; font-size: 14px; color: var(--ts); letter-spacing: .03em; }
-#success-time { font-size: 13px; color: var(--gold); margin-top: 5px; font-weight: 500; }
-
-/* 리뷰 유도 */
-.review-card {
-background: var(--ivory);
-border: 1px solid var(--bd);
-border-radius: var(--r); padding: 20px;
-margin-bottom: 20px;
-}
-.review-card-tit { font-size: 14px; font-weight: 500; color: var(--esp); margin-bottom: 12px; letter-spacing: .03em; }
-.review-links { display: flex; flex-direction: column; gap: 8px; }
-.review-link {
-display: flex; align-items: center; gap: 12px;
-background: var(--cream);
-border: 1px solid var(--bd);
-border-radius: var(--rm); padding: 13px 15px;
-text-decoration: none; color: var(--tp);
-transition: all .2s; font-size: 14px;
-}
-.review-link:hover { border-color: var(--gold); background: var(--gl); }
-.r-icon { font-size: 20px; flex-shrink: 0; }
-.r-name { font-weight: 500; font-size: 14px; }
-.r-sub { font-size: 11px; color: var(--tm); letter-spacing: .05em; display: block; margin-top: 1px; }
-.r-arrow { margin-left: auto; color: var(--tm); font-size: 14px; }
-
-/* 연락처 그리드 */
-.cg-label { font-size: 11px; color: var(--tm); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
-.contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 30px; }
-.contact-item {
-background: var(--ivory);
-border: 1px solid var(--bd);
-border-radius: var(--rm); padding: 14px;
-text-align: center; text-decoration: none; color: var(--tp);
-transition: all .2s;
-}
-.contact-item:hover { border-color: var(--gold); background: var(--gl); }
-.c-icon { font-size: 22px; margin-bottom: 5px; display: block; }
-.c-label { font-size: 11px; color: var(--tm); letter-spacing: .10em; text-transform: uppercase; display: block; }
-.c-val { font-size: 13px; font-weight: 500; margin-top: 3px; display: block; }
-
-/* ── TOAST ── */
-.toast {
-position: fixed; bottom: 24px; left: 50%;
-transform: translateX(-50%) translateY(80px);
-background: var(--esp);
-border: 1px solid rgba(201,151,58,.35);
-border-radius: 24px; padding: 13px 24px;
-font-size: 14px; color: var(--ww);
-z-index: 999; transition: transform .3s cubic-bezier(.34,1.56,.64,1);
-white-space: nowrap;
-}
-.toast.show { transform: translateX(-50%) translateY(0); }
-.toast.error { border-color: rgba(139,58,44,.6); }
-
-/* ── FOOTER ── */
-.footer { text-align: center; padding: 20px 0; font-size: 11px; color: var(--tm); letter-spacing: .10em; text-transform: uppercase; }
-
-@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body{font-family:var(--f);background:var(--bg);color:var(--ink);transition:background-color .6s ease,color .6s ease;min-height:100vh;max-width:480px;margin:0 auto;overflow-x:hidden;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;}
+button:focus-visible,a:focus-visible,.fi:focus-visible{outline:2px solid var(--focus);outline-offset:3px;}
+:is(h1,h2):focus{outline:none;}
+/* 헤더 */
+.hdr{background:var(--bg);position:relative;}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0;min-height:52px;}
+.eye{font-family:var(--fm);font-size:12px;font-weight:500;letter-spacing:.1em;color:var(--ink);white-space:nowrap;}
+.lang-row{display:flex;gap:3px;background:var(--seg);border-radius:12px;padding:3px;}
+.lbtn{min-width:44px;height:36px;padding:0 6px;font-family:var(--fm);font-size:12px;letter-spacing:.06em;font-weight:500;color:var(--ink2);background:transparent;border:0;border-radius:9px;cursor:pointer;transition:background .2s,color .2s;}
+.lbtn.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18);}
+.hd{padding:18px 20px 0;}
+.htit{font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1.25;color:var(--ink);}
+.hsub{margin-top:4px;font-size:15px;color:var(--ink2);}
+body:not([data-step="1"]) .hd{display:none;}
+.prog-wrap{padding:20px 20px 0;}
+.step-track{display:flex;gap:4px;}
+.sdot{flex:1;height:4px;border-radius:2px;background:var(--track);transition:background .3s;}
+.sdot.done{background:var(--ink);}
+.sdot.act{background:var(--amber);}
+.prog-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;}
+.plabel{font-family:var(--fm);font-size:13px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.06em;}
+.plabel span{color:var(--ink);}
+body[data-step="done"] :is(.prog-wrap,#rc){display:none;}
+/* 접수증 */
+.rc{margin:18px 0 0;background:var(--paper);border-radius:20px;padding:16px 18px 18px;box-shadow:var(--shadow);}
+.rch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
+.rt{font-family:var(--fm);font-size:12px;letter-spacing:.1em;font-weight:500;color:var(--ink);}
+.rs{font-family:var(--fm);font-size:12px;letter-spacing:.04em;color:var(--ink3);font-variant-numeric:tabular-nums;}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;}
+.rk{display:flex;align-items:center;gap:6px;font-family:var(--fm);font-size:12px;letter-spacing:.04em;font-weight:500;color:var(--ink3);margin-bottom:2px;min-height:18px;}
+.rcell.cur .rk{color:var(--ink);}
+.rcell.cur .rk::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--amber);}
+.rv{font-size:15px;font-weight:500;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.rv.em{color:var(--ink3);font-weight:400;}
+/* 단계 */
+.sw{padding:0 20px 128px;}
+.sec{display:none;animation:fu .28s ease;}
+.sec.act{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.sh{padding:26px 0 16px;}
+.stit{font-size:22px;font-weight:500;letter-spacing:-.01em;color:var(--ink);line-height:1.3;}
+.sdesc{font-size:15px;color:var(--ink2);margin-top:6px;line-height:1.6;}
+/* 입력 */
+.fg{margin-bottom:18px;}
+.fl{display:block;font-size:14px;font-weight:500;color:var(--ink2);margin-bottom:8px;}
+.fl .req{color:var(--alert);margin-left:2px;}
+.fi{display:block;width:100%;height:56px;background:var(--paper);border:1px solid var(--line2);border-radius:14px;padding:0 16px;font-family:inherit;font-size:17px;font-weight:400;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none;}
+.fi::placeholder{color:var(--ph);font-weight:400;}
+.fi:focus{border-color:var(--focus);box-shadow:0 0 0 3px var(--focus-ring);background:var(--input-focus);}
+select.fi{background-image:var(--chev);background-repeat:no-repeat;background-position:right 16px center;padding-right:44px;cursor:pointer;}
+textarea.fi{height:auto;min-height:112px;padding:14px 16px;line-height:1.6;resize:none;}
+.fi.err,.fi.err:focus{border-color:var(--err);box-shadow:0 0 0 3px var(--err-ring);}
+.fi:disabled{background:var(--dis-bg);color:var(--dis-ink);cursor:not-allowed;}
+.fh{font-size:14px;color:var(--ink3);margin-top:6px;line-height:1.55;}
+.fh:empty{display:none;}
+.fh.warn{color:var(--alert);}
+.fe{display:none;font-size:14px;color:var(--err);margin-top:6px;}
+.fe.on{display:block;}
+.rrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rrow .fg{margin-bottom:8px;}
+.optb{display:inline-block;font-size:12px;font-weight:500;background:var(--mark);color:var(--ink2);border-radius:6px;padding:0 7px;margin-left:6px;vertical-align:1px;}
+/* 선택 카드 (객실 상태·흡연) */
+.ogrp{display:flex;flex-direction:column;gap:10px;}
+.opt{position:relative;min-height:72px;width:100%;background:var(--paper);border:1px solid var(--line2);border-radius:16px;padding:12px 16px 12px 48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .2s,box-shadow .2s;}
+.opt::before{content:"";position:absolute;left:16px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:1.5px solid var(--ring);}
+.opt:active{transform:scale(.98);}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+.opt.on::before{border-color:var(--amber);background:var(--amber);box-shadow:inset 0 0 0 4px var(--paper);}
+.opt.wn.on{border-color:var(--alert);box-shadow:0 0 0 1px var(--alert);}
+.opt.wn.on::before{border-color:var(--alert);background:var(--alert);box-shadow:inset 0 0 0 4px var(--paper);}
+.onm{font-size:16px;font-weight:500;color:var(--ink);line-height:1.35;}
+.osub{font-size:14px;color:var(--ink3);line-height:1.5;}
+.opt.wn .osub{color:var(--alert);}
+.cond-detail{display:none;margin-top:14px;animation:fu .25s ease;}
+.cond-detail.show{display:block;}
+/* 별점 */
+.stars{display:flex;justify-content:space-between;gap:8px;padding:6px 0 0;}
+.sbtn{flex:1;max-width:60px;height:56px;background:var(--paper);border:1px solid var(--line2);border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s;}
+.sbtn:active{transform:scale(.96);}
+.sbtn svg{width:28px;height:28px;fill:none;stroke:var(--ring);stroke-width:1.6;stroke-linejoin:round;transition:fill .2s,stroke .2s;}
+.sbtn.lit{border-color:var(--ink);}
+.sbtn.lit svg{fill:var(--amber);stroke:var(--ink);}
+.slabel{min-height:26px;margin-top:12px;font-size:15px;color:var(--ink2);text-align:center;}
+/* 하단 바 */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:14px 20px max(18px,env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -1px 0 var(--line);z-index:100;transition:background-color .6s ease;}
+.nrow{display:flex;gap:10px;}
+.bprev{width:56px;height:56px;background:var(--paper);border:1px solid var(--line2);border-radius:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--ink);transition:border-color .2s;}
+.bprev:hover{border-color:var(--ink);}
+.bnext{flex:1;height:56px;background:var(--fill);color:var(--on-fill);border:none;border-radius:16px;font-size:17px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s;}
+.bnext:hover{background:var(--fill-hover);}
+.bnext:active{transform:scale(.98);}
+.bsub{flex:1;height:56px;background:var(--amber);color:var(--amber-ink);border:none;border-radius:16px;font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:filter .2s;}
+.bsub:hover{filter:brightness(1.05);}
+.bsub:active{transform:scale(.98);}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;width:max-content;max-width:calc(100% - 40px);background:var(--band);color:#F2F5F7;border:1px solid var(--line2);border-radius:14px;padding:12px 18px;font-size:15px;line-height:1.5;text-align:center;z-index:998;transition:opacity .25s,transform .25s;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.lovo{display:none;position:fixed;inset:0;background:rgba(32,51,65,.6);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:18px;}
+.lovo.on{display:flex;}
+.lring{width:44px;height:44px;border:2px solid rgba(233,181,101,.25);border-top-color:var(--amber);border-radius:50%;animation:spin .85s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ltxt{font-size:15px;color:rgba(255,255,255,.8);letter-spacing:.04em;}
+/* 완료 */
+.cmpw{display:none;padding:36px 0 40px;text-align:center;animation:fu .4s ease;}
+.cmpw.on{display:block;}
+.medallion{width:72px;height:72px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;}
+.ctit{font-size:28px;font-weight:300;letter-spacing:-.02em;color:var(--ink);margin-bottom:12px;line-height:1.25;}
+.cdesc{font-size:16px;color:var(--ink2);line-height:1.75;margin-bottom:24px;}
+.scard{background:var(--paper);border-radius:20px;padding:18px 18px 8px;margin-bottom:24px;text-align:left;box-shadow:var(--shadow);}
+.seye2{font-family:var(--fm);font-size:12px;letter-spacing:.1em;font-weight:500;color:var(--ink);margin-bottom:4px;}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);}
+.srow:last-child{border-bottom:none;}
+.sk{font-size:14px;color:var(--ink3);}
+.sv{font-size:15px;font-weight:500;color:var(--ink);text-align:right;max-width:66%;font-variant-numeric:tabular-nums;}
+.sv.big{font-family:var(--fm);font-size:24px;font-weight:400;letter-spacing:.02em;}
+.clbl2{font-family:var(--fm);font-size:12px;letter-spacing:.1em;font-weight:500;color:var(--ink2);margin-bottom:8px;text-align:left;}
+.glist{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;}
+.glink{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink);text-align:left;transition:border-color .2s;}
+.glink:hover{border-color:var(--ink);}
+.glink svg{flex:none;}
+.gt{display:block;font-size:16px;font-weight:500;line-height:1.4;}
+.gs{display:block;font-size:13px;color:var(--ink3);line-height:1.5;margin-top:2px;}
+.cgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.citem{background:var(--paper);border:1px solid var(--line);border-radius:16px;min-height:76px;padding:12px 10px;text-align:center;text-decoration:none;color:var(--ink);font-size:15px;font-weight:500;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;transition:border-color .2s;}
+.citem:hover{border-color:var(--ink);}
+.cico2{display:block;width:22px;height:22px;color:var(--ink);}
+.foot{margin-top:28px;font-family:var(--fm);font-size:12px;letter-spacing:.08em;color:var(--ink3);text-align:center;}
+/* 반응형·접근성 */
+@media(max-width:360px){.htit{font-size:26px;}.stit{font-size:20px;}.rg{gap:12px 8px;}.sbtn svg{width:24px;height:24px;}}
+@media(max-width:360px){#dev-banner{font-size:11px;letter-spacing:0;padding:8px 6px;white-space:nowrap;overflow:hidden;}}
+@media(max-width:320px){.top,.hd,.prog-wrap{padding-left:16px;padding-right:16px;}.sw{padding-left:16px;padding-right:16px;}.nav{padding-left:16px;padding-right:16px;}.rc{padding:14px;}}
+@media(max-width:360px){.eye{letter-spacing:.04em;}.lbtn{min-width:40px;}}
+@media(min-width:768px){body{max-width:600px;}.nav{max-width:600px;}.fi{font-size:18px;}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+html[lang="en"] :is(.eye,.rt,.rk,.rs,.plabel,.seye2,.clbl2){text-transform:uppercase;}
 </style>
 </head>
-<body>
+<body data-step="1">
 
-<!-- LANG TOGGLE -->
-<div class="lang-bar">
-<button class="lang-btn active" onclick="setLang('ko')" id="btn-ko">KO</button>
-<button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
-</div>
+<div class="lovo" id="lo" role="status" aria-live="polite"><div class="lring"></div><div class="ltxt" id="ltxt">체크아웃 처리 중...</div></div>
+<div id="dev-banner">⚠ DEV — checkout-dev.html · 테스트 환경 · 프로덕션 아님</div>
 
-<!-- HEADER -->
 <header class="hdr">
-<div class="hdr-tex"></div>
-<div class="hdr-in">
-<div class="eye">HOTEL AROUND SOKCHO</div>
-<h1 class="htit t" data-ko="안녕히 가세요" data-en="Safe Travels">안녕히 가세요</h1>
-<p class="hsub">Mobile Check-out · 모바일 체크아웃</p>
+<div class="top">
+<div class="eye">HotelAround Sokcho</div>
+<div class="lang-row" role="group" aria-label="Language">
+<button class="lbtn on" type="button" onclick="setLang('ko')" id="bKO" aria-pressed="true">KO</button>
+<button class="lbtn" type="button" onclick="setLang('en')" id="bEN" aria-pressed="false">EN</button>
+<button class="lbtn" type="button" onclick="setLang('zh')" id="bZH" aria-pressed="false">中文</button>
+</div>
+</div>
+<div class="hd">
+<h1 class="htit" data-i="hT">안녕히 가세요</h1>
+<p class="hsub" data-i="hS">Mobile Check-out · 모바일 체크아웃</p>
 </div>
 <div class="prog-wrap">
-<div class="step-track">
-<div class="sdot act" id="dot-1">1</div>
-<div class="sline" id="line-1"></div>
-<div class="sdot" id="dot-2">2</div>
-<div class="sline" id="line-2"></div>
-<div class="sdot" id="dot-3">3</div>
-<div class="sline" id="line-3"></div>
-<div class="sdot" id="dot-4">4</div>
+<div class="step-track" aria-hidden="true">
+<div class="sdot act" id="d1"></div><div class="sdot" id="d2"></div><div class="sdot" id="d3"></div><div class="sdot" id="d4"></div>
 </div>
 <div class="prog-meta">
-<span class="plabel">Step <span id="sL">1</span> of 4</span>
-<div class="pbar-w"><div class="pbar" id="pB" style="width:25%"></div></div>
+<div class="plabel"><span id="sL">Step 1</span> / 4</div>
 </div>
 </div>
 </header>
 
 <div class="sw">
 
-<!-- SUCCESS SCREEN -->
-<div id="success-screen">
-<div class="suc-icon">🏨</div>
-<div class="suc-tit t" data-ko="체크아웃 완료" data-en="Check-out Complete">체크아웃 완료</div>
-<p class="suc-sub t"
-data-ko="이용해 주셔서 진심으로 감사드립니다.<br>또 다시 찾아주실 날을 기다리겠습니다 😊"
-data-en="Thank you so much for your stay.<br>We look forward to welcoming you again 😊">
-이용해 주셔서 진심으로 감사드립니다.<br>또 다시 찾아주실 날을 기다리겠습니다 😊
-</p>
-<div class="room-card">
-<div class="room-num" id="success-room">—</div>
-<div class="room-lbl t" data-ko="호실" data-en="Room">호실</div>
-<div class="room-time t" data-ko="체크아웃 시각이 기록되었습니다" data-en="Your check-out time has been recorded">체크아웃 시각이 기록되었습니다</div>
-<div id="success-time"></div>
-</div>
-<div class="review-card">
-<div class="review-card-tit t" data-ko="⭐ 소중한 리뷰를 남겨주세요" data-en="⭐ Please leave us a review">⭐ 소중한 리뷰를 남겨주세요</div>
-<div class="review-links">
-<a href="https://www.google.com/maps/search/?api=1&query=호텔어라운드+속초" target="_blank" class="review-link">
-<span class="r-icon">🔍</span>
-<div><span class="r-name">Google Maps</span><span class="r-sub">Google 리뷰 / Google Review</span></div>
-<span class="r-arrow">→</span>
-</a>
-<a href="https://open.kakao.com/o/shUYSeFi" target="_blank" rel="noopener" class="review-link">
-<span class="r-icon">💬</span>
-<div><span class="r-name">카카오톡</span><span class="r-sub">1:1 채팅 상담</span></div>
-<span class="r-arrow">→</span>
-</a>
-</div>
-</div>
-<div class="cg-label t" data-ko="문의 연락처" data-en="Contact Us">문의 연락처</div>
-<div class="contacts-grid">
-<a href="tel:033-800-8899" class="contact-item">
-<span class="c-icon">📞</span>
-<span class="c-label">Phone</span>
-<span class="c-val">033-800-8899</span>
-</a>
-<a href="https://open.kakao.com/o/shUYSeFi" target="_blank" rel="noopener" class="contact-item">
-<span class="c-icon">💬</span>
-<span class="c-label">Kakao</span>
-<span class="c-val">1:1 채팅</span>
-</a>
-<a href="https://wa.me/821042820392" class="contact-item">
-<span class="c-icon">📱</span>
-<span class="c-label">WhatsApp</span>
-<span class="c-val">+82-10-4282-0392</span>
-</a>
-<a href="mailto:hotelaroundsokcho@gmail.com" class="contact-item">
-<span class="c-icon">✉️</span>
-<span class="c-label">Email</span>
-<span class="c-val">Gmail</span>
-</a>
+<!-- 접수증: 입력값을 표시만 함 (상태·전송 값은 변경하지 않음) -->
+<div class="rc" id="rc" role="group" aria-label="접수증">
+<div class="rch"><span class="rt" id="rcT">접수증</span><span class="rs" id="rcS"></span></div>
+<div class="rg">
+<div class="rcell" id="rc1" data-s="1"><div class="rk">-</div><div class="rv em">—</div></div>
+<div class="rcell" id="rc2" data-s="1"><div class="rk">-</div><div class="rv em">—</div></div>
+<div class="rcell" id="rc3" data-s="2"><div class="rk">-</div><div class="rv em">—</div></div>
+<div class="rcell" id="rc4" data-s="3"><div class="rk">-</div><div class="rv em">—</div></div>
+<div class="rcell" id="rc5" data-s="4"><div class="rk">-</div><div class="rv em">—</div></div>
 </div>
 </div>
 
-<!-- SECTION 1: 투숙객 확인 -->
-<div class="sec active" id="sec-1">
-<div class="sh">
-<div class="seye t" data-ko="Step 1 of 4" data-en="Step 1 of 4">Step 1 of 4</div>
-<div class="stit t" data-ko="투숙객 확인" data-en="Guest Verification">투숙객 확인</div>
-<p class="sdesc t" data-ko="성명과 객실번호를 선택해 주세요" data-en="Please enter your name and select your room number">성명과 객실번호를 선택해 주세요</p>
+<!-- STEP 1: 투숙객 확인 -->
+<div class="sec act" id="s1">
+<div class="sh"><h2 class="stit" id="t1" data-i="t1">투숙객 확인</h2><p class="sdesc" data-i="d1">성명과 객실번호를 선택해 주세요</p></div>
+<div class="fg">
+<label class="fl" for="inp-name"><span data-i="lName">예약자 성명</span><span class="req">*</span></label>
+<input class="fi" id="inp-name" type="text" autocomplete="name" data-ph="pName" placeholder="홍길동" aria-describedby="eName">
+<div class="fe" id="eName" role="alert" data-i="eName">성명을 입력해 주세요.</div>
+</div>
+<div class="rrow">
+<div class="fg">
+<label class="fl" for="inp-floor"><span data-i="lFloor">층</span><span class="req">*</span></label>
+<select class="fi" id="inp-floor" disabled><option value="">…</option></select>
 </div>
 <div class="fg">
-<label class="fl"><span class="t" data-ko="예약자 성명" data-en="Guest Name">예약자 성명</span><span class="req">*</span></label>
-<input class="fi" id="inp-name" type="text" placeholder="홍길동 / Hong Gildong" autocomplete="name">
-<div class="emsg" id="err-name"><span class="t" data-ko="성명을 입력해 주세요." data-en="Please enter your name.">성명을 입력해 주세요.</span></div>
-</div>
-<div class="room-select-row">
-<div class="fg">
-<label class="fl"><span class="t" data-ko="층" data-en="Floor">층</span><span class="req">*</span></label>
-<select class="fi" id="inp-floor" disabled>
-<option value="">…</option>
-</select>
-</div>
-<div class="fg">
-<label class="fl"><span class="t" data-ko="객실번호" data-en="Room Number">객실번호</span><span class="req">*</span></label>
-<select class="fi" id="inp-room" disabled>
-<option value="">…</option>
-</select>
+<label class="fl" for="inp-room"><span data-i="lRoom">객실번호</span><span class="req">*</span></label>
+<select class="fi" id="inp-room" disabled><option value="">…</option></select>
 </div>
 </div>
-<div class="room-status-note" id="room-load-note">
-<span class="t" data-ko="객실 목록을 불러오는 중..." data-en="Loading room list...">객실 목록을 불러오는 중...</span>
-</div>
-<div class="emsg" id="err-room"><span class="t" data-ko="객실번호를 선택해 주세요." data-en="Please select your room number.">객실번호를 선택해 주세요.</span></div>
-<div class="nav">
-<button class="bnext" onclick="goNext(1)"><span class="t" data-ko="다음" data-en="Next">다음</span> →</button>
-</div>
+<div class="fh" id="room-load-note" role="status"></div>
+<div class="fe" id="eRoom" role="alert" data-i="eRoom">객실번호를 선택해 주세요.</div>
 </div>
 
-<!-- SECTION 2: 객실 상태 확인 -->
-<div class="sec" id="sec-2">
-<div class="sh">
-<div class="seye t" data-ko="Step 2 of 4" data-en="Step 2 of 4">Step 2 of 4</div>
-<div class="stit t" data-ko="객실 상태 확인" data-en="Room Condition">객실 상태 확인</div>
-<p class="sdesc t" data-ko="퇴실 전 객실을 확인해 주세요" data-en="Please inspect your room before leaving">퇴실 전 객실을 확인해 주세요</p>
-</div>
-<div class="opt-group" id="condition-group">
-<div class="opt-item" data-val="이상없음" onclick="selOpt('condition', this)">
-<div class="opt-radio"></div>
-<div class="opt-lbl">
-<span class="t" data-ko="이상 없음" data-en="No issues">이상 없음</span>
-<small class="t" data-ko="파손·분실·오염 없음" data-en="No damage, loss, or contamination">파손·분실·오염 없음</small>
-</div>
-</div>
-<div class="opt-item" data-val="파손·분실있음" onclick="selOpt('condition', this)">
-<div class="opt-radio"></div>
-<div class="opt-lbl warn-txt">
-<span class="t" data-ko="파손·분실 있음" data-en="Damage or loss found">파손·분실 있음</span>
-<small class="t" data-ko="내용을 아래에 기재해 주세요" data-en="Please describe below">내용을 아래에 기재해 주세요</small>
-</div>
-</div>
+<!-- STEP 2: 객실 상태 -->
+<div class="sec" id="s2">
+<div class="sh"><h2 class="stit" id="t2" data-i="t2">객실 상태 확인</h2><p class="sdesc" data-i="d2">퇴실 전 객실을 확인해 주세요</p></div>
+<div class="ogrp" id="condition-group" role="radiogroup" aria-labelledby="t2">
+<button class="opt" type="button" role="radio" aria-checked="false" data-val="이상없음" onclick="selOpt('condition',this)"><span class="onm" data-i="cOk">이상 없음</span><span class="osub" data-i="cOkS">파손·분실·오염 없음</span></button>
+<button class="opt wn" type="button" role="radio" aria-checked="false" data-val="파손·분실있음" onclick="selOpt('condition',this)"><span class="onm" data-i="cWn">파손·분실 있음</span><span class="osub" data-i="cWnS">내용을 아래에 기재해 주세요</span></button>
 </div>
 <div class="cond-detail" id="condition-detail">
-<div class="fg" style="margin-top:12px;">
-<label class="fl"><span class="t" data-ko="상세 내용" data-en="Details">상세 내용</span></label>
-<textarea class="fi" id="inp-condition-detail" placeholder="파손·분실 내용을 간략히 적어주세요 / Please briefly describe the damage or loss"></textarea>
+<div class="fg" style="margin-bottom:0">
+<label class="fl" for="inp-condition-detail" data-i="lDetail">상세 내용</label>
+<textarea class="fi" id="inp-condition-detail" data-ph="pDetail" placeholder="파손·분실 내용을 간략히 적어주세요"></textarea>
 </div>
 </div>
-<div class="emsg" id="err-condition"><span class="t" data-ko="객실 상태를 선택해 주세요." data-en="Please select a room condition.">객실 상태를 선택해 주세요.</span></div>
-<div class="nav">
-<button class="bprev" onclick="goPrev(2)">←</button>
-<button class="bnext" onclick="goNext(2)"><span class="t" data-ko="다음" data-en="Next">다음</span> →</button>
+<div class="fe" id="eCondition" role="alert" data-i="eCondition">객실 상태를 선택해 주세요.</div>
+</div>
+
+<!-- STEP 3: 흡연 확인 -->
+<div class="sec" id="s3">
+<div class="sh"><h2 class="stit" id="t3" data-i="t3">흡연 확인</h2><p class="sdesc" data-i="d3">객실 내 흡연 여부를 확인해 주세요</p></div>
+<div class="ogrp" id="smoking-group" role="radiogroup" aria-labelledby="t3">
+<button class="opt" type="button" role="radio" aria-checked="false" data-val="흡연없음" onclick="selOpt('smoking',this)"><span class="onm" data-i="sOk">흡연 없음</span><span class="osub" data-i="sOkS">객실 내 흡연하지 않았습니다</span></button>
+<button class="opt wn" type="button" role="radio" aria-checked="false" data-val="흡연있음" onclick="selOpt('smoking',this)"><span class="onm" data-i="sWn">흡연 있음</span><span class="osub" data-i="sWnS">클리닝 실비가 정산됩니다 (최대 30만원)</span></button>
+</div>
+<div class="fe" id="eSmoking" role="alert" data-i="eSmoking">흡연 여부를 선택해 주세요.</div>
+</div>
+
+<!-- STEP 4: 만족도 -->
+<div class="sec" id="s4">
+<div class="sh"><h2 class="stit" id="t4" data-i="t4">만족도</h2><p class="sdesc" data-i="d4">이번 숙박은 어떠셨나요?</p></div>
+<div class="stars" id="star-row" role="radiogroup" aria-labelledby="t4">
+<button class="sbtn" type="button" role="radio" aria-checked="false" onclick="setStar(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button>
+<button class="sbtn" type="button" role="radio" aria-checked="false" onclick="setStar(2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button>
+<button class="sbtn" type="button" role="radio" aria-checked="false" onclick="setStar(3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button>
+<button class="sbtn" type="button" role="radio" aria-checked="false" onclick="setStar(4)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button>
+<button class="sbtn" type="button" role="radio" aria-checked="false" onclick="setStar(5)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.5l6.1-.7z"/></svg></button>
+</div>
+<div class="slabel" id="star-label" aria-live="polite"></div>
+<div class="fg" style="margin-top:20px">
+<label class="fl" for="inp-comment"><span data-i="lCom">한마디</span><span class="optb" data-i="optB">선택</span></label>
+<textarea class="fi" id="inp-comment" data-ph="pCom" placeholder="좋은 점, 아쉬운 점 무엇이든 자유롭게 남겨주세요"></textarea>
 </div>
 </div>
 
-<!-- SECTION 3: 흡연 확인 -->
-<div class="sec" id="sec-3">
-<div class="sh">
-<div class="seye t" data-ko="Step 3 of 4" data-en="Step 3 of 4">Step 3 of 4</div>
-<div class="stit t" data-ko="흡연 확인" data-en="Smoking Confirmation">흡연 확인</div>
-<p class="sdesc t" data-ko="객실 내 흡연 여부를 확인해 주세요" data-en="Please confirm smoking status in the room">객실 내 흡연 여부를 확인해 주세요</p>
+<!-- 완료 -->
+<div class="cmpw" id="cw">
+<div class="medallion" aria-hidden="true">
+<svg viewBox="0 0 72 72" width="72" height="72" xmlns="http://www.w3.org/2000/svg"><circle cx="36" cy="36" r="34" fill="none" style="stroke:var(--amber)" stroke-width="2"/><circle cx="36" cy="36" r="27" style="fill:var(--band)"/><path d="M26 37l7 7 13-15" fill="none" style="stroke:var(--amber)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
-<div class="opt-group" id="smoking-group">
-<div class="opt-item" data-val="흡연없음" onclick="selOpt('smoking', this)">
-<div class="opt-radio"></div>
-<div class="opt-lbl">
-<span class="t" data-ko="흡연 없음" data-en="No smoking">흡연 없음</span>
-<small class="t" data-ko="객실 내 흡연하지 않았습니다" data-en="I did not smoke in the room">객실 내 흡연하지 않았습니다</small>
+<h2 class="ctit" id="cT" tabindex="-1" data-i="cT">체크아웃 완료</h2>
+<p class="cdesc" data-i="cD">이용해 주셔서 진심으로 감사드립니다.<br>또 다시 찾아주실 날을 기다리겠습니다.</p>
+<div class="scard">
+<div class="seye2" data-i="se">퇴실 기록</div>
+<div class="srow"><span class="sk" data-i="sk1">호실</span><span class="sv big" id="sv1">—</span></div>
+<div class="srow"><span class="sk" data-i="sk2">기록 시각</span><span class="sv" id="sv2">—</span></div>
 </div>
+<div class="clbl2" data-i="rvT">소중한 리뷰를 남겨주세요</div>
+<div class="glist">
+<a class="glink" href="https://www.google.com/maps/search/?api=1&query=호텔어라운드+속초" target="_blank" rel="noopener"><span><span class="gt">Google Maps</span><span class="gs" data-i="gGs">Google 리뷰</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+<a class="glink" href="https://open.kakao.com/o/shUYSeFi" target="_blank" rel="noopener"><span><span class="gt" data-i="cK">카카오톡</span><span class="gs" data-i="kGs">1:1 채팅 상담</span></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
 </div>
-<div class="opt-item" data-val="흡연있음" onclick="selOpt('smoking', this)">
-<div class="opt-radio"></div>
-<div class="opt-lbl warn-txt">
-<span class="t" data-ko="흡연 있음" data-en="Smoking occurred">흡연 있음</span>
-<small class="t" data-ko="추가 요금이 청구될 수 있습니다 (30만원)" data-en="Additional charge may apply (₩300,000)">추가 요금이 청구될 수 있습니다 (30만원)</small>
+<div class="clbl2" data-i="cL">문의 연락처</div>
+<div class="cgr">
+<a class="citem" href="tel:033-800-8899"><span class="cico2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><span>033-800-8899</span></a>
+<a class="citem" href="https://open.kakao.com/o/shUYSeFi" target="_blank" rel="noopener"><span class="cico2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span><span data-i="cK2">카카오</span></a>
+<a class="citem" href="https://wa.me/821042820392"><span class="cico2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span>WhatsApp</span></a>
+<a class="citem" href="mailto:hotelaroundsokcho@gmail.com"><span class="cico2"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span>Email</span></a>
 </div>
-</div>
-</div>
-<div class="emsg" id="err-smoking"><span class="t" data-ko="흡연 여부를 선택해 주세요." data-en="Please select smoking status.">흡연 여부를 선택해 주세요.</span></div>
-<div class="nav">
-<button class="bprev" onclick="goPrev(3)">←</button>
-<button class="bnext" onclick="goNext(3)"><span class="t" data-ko="다음" data-en="Next">다음</span> →</button>
-</div>
-</div>
-
-<!-- SECTION 4: 만족도 -->
-<div class="sec" id="sec-4">
-<div class="sh">
-<div class="seye t" data-ko="Step 4 of 4" data-en="Step 4 of 4">Step 4 of 4</div>
-<div class="stit t" data-ko="만족도" data-en="Your Experience">만족도</div>
-<p class="sdesc t" data-ko="이번 숙박은 어떠셨나요?" data-en="How was your stay?">이번 숙박은 어떠셨나요?</p>
-</div>
-<div class="star-row" id="star-row">
-<span class="star" onclick="setStar(1)">★</span>
-<span class="star" onclick="setStar(2)">★</span>
-<span class="star" onclick="setStar(3)">★</span>
-<span class="star" onclick="setStar(4)">★</span>
-<span class="star" onclick="setStar(5)">★</span>
-</div>
-<div class="star-label" id="star-label">
-<span class="t" data-ko="별점을 선택해 주세요 (선택)" data-en="Rate your stay (optional)">별점을 선택해 주세요 (선택)</span>
-</div>
-<div class="fg" style="margin-top:20px;">
-<label class="fl">
-<span class="t" data-ko="한마디" data-en="Comments">한마디</span>
-<span style="font-size:10px;color:var(--tm);margin-left:6px;" class="t" data-ko="(선택)" data-en="(optional)">(선택)</span>
-</label>
-<textarea class="fi" id="inp-comment" placeholder="좋은 점, 아쉬운 점 무엇이든 자유롭게 남겨주세요 / Feel free to share any feedback"></textarea>
-</div>
-<button class="bsub" id="btn-submit" onclick="submitForm()">
-<span class="t" data-ko="체크아웃 완료하기" data-en="Complete Check-out">체크아웃 완료하기</span>
-</button>
-<div class="nav" style="margin-top:10px;">
-<button class="bprev" style="width:100%;text-align:center;" onclick="goPrev(4)">← <span class="t" data-ko="이전" data-en="Back">이전</span></button>
-</div>
+<div class="foot">© HotelAround Sokcho · 033-800-8899</div>
 </div>
 
 </div><!-- /sw -->
 
-<div class="footer">© Hotel Around Sokcho · 033-800-8899</div>
+<div class="toast" id="toast" role="alert"></div>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+<div class="nav" id="nav">
+<div class="nrow">
+<button class="bprev" id="bp" type="button" onclick="goPrev()" style="display:none" data-aria="back" aria-label="이전">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+</button>
+<button class="bnext" id="bn" type="button" onclick="goNext()"><span data-i="bnL">다음</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+<button class="bsub" id="bs" type="button" onclick="submitForm()" style="display:none"><span data-i="bsL">체크아웃 완료하기</span></button>
+</div>
+</div>
 
 <script>
 // ═══════════════════════════════════════════════
@@ -608,11 +371,12 @@ data-en="Thank you so much for your stay.<br>We look forward to welcoming you ag
 // ═══════════════════════════════════════════════
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbzvOX8ZZSjz2WG4Es9thpHwIvvnigbDLAhlEmMOdNrHDZ_0_ltTWB16nYGliChTKvVCcg/exec';
 
-// GAS②(HotelAround-Housekeeping-API) 운영 배포 URL.
+// GAS②(HotelAround-Housekeeping-API) 운영 배포 URL. (PROD index.html과 동일 값)
 // 2026-08-24 세션에서 배포 관리 화면 + 소스코드 양쪽에서 직접 재확인한 값. dev URL과 다르니 절대 혼동 금지.
+// getRooms는 읽기 전용 조회라 DEV 화면에서도 이 URL로 호출함 (시트 기록은 GAS_URL 쪽 isTest로만 분리).
 const HOUSEKEEPING_API_URL = 'https://script.google.com/macros/s/AKfycbxRIVU2M-Df2nbMw4fg9_vtxMFUGi_KRmrfa4EW1-NR5TUeIMihyJxQ313B9gUz154/exec';
 
-// 폴백용 47실 마스터 데이터 (2026-05-16 스냅샷 기준)
+// 폴백용 객실 데이터 (PROD index.html과 동일 스냅샷)
 // ⚠️ GAS②(getRooms) 실시간 조회가 실패했을 때만 사용됨. 정상 상황에서는 사용되지 않음.
 // 리스크: 객실 구성이 바뀌면 여기도 수동 갱신 필요 (HANDOFF 문서 §4-1 참고)
 const ROOMS_BY_FLOOR_FALLBACK = {
@@ -636,8 +400,12 @@ const ROOMS_BY_FLOOR_FALLBACK = {
 };
 // ═══════════════════════════════════════════════
 
+const $ = id => document.getElementById(id);
+const TOTAL = 4;
+const COND_WARN = '파손·분실있음';
+
 const state = {
-lang: 'ko', step: 1,
+step: 1,
 name: '', room: '',
 condition: '', conditionDetail: '',
 smoking: '', star: 0, comment: '',
@@ -645,22 +413,107 @@ roomsByFloor: {}, // 실제 사용 중인 층별 객실 목록 (실시간 or 폴
 roomSet: new Set(), // 유효 객실번호 검증용
 roomsSource: '' // 'live' | 'fallback' — 디버깅/로그용
 };
+let lang = 'ko', submitting = false, finished = false, doneAt = null, toastTimer = null;
 
-const starLabels = {
-ko: ['','아쉬웠어요 😔','부족했어요 😐','괜찮았어요 🙂','좋았어요 😊','최고였어요 🤩'],
-en: ['','Disappointing 😔','Below average 😐','Okay 🙂','Good 😊','Excellent! 🤩']
+const LOC = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN' };
+
+const T = {
+ko: {
+hT:'안녕히 가세요', hS:'Mobile Check-out · 모바일 체크아웃',
+t1:'투숙객 확인', d1:'성명과 객실번호를 선택해 주세요', lName:'예약자 성명', pName:'홍길동', eName:'성명을 입력해 주세요.',
+lFloor:'층', lRoom:'객실번호', eRoom:'객실번호를 선택해 주세요.',
+selFloor:'층 선택', selFloorFirst:'층을 먼저 선택하세요', selRoom:'객실 선택', floorSfx:'층',
+roomLoading:'객실 목록을 불러오는 중...',
+roomFallback:'실시간 목록을 불러오지 못해 저장된 목록을 사용 중입니다. 이용할 수 없는 객실이 포함될 수 있으니, 확실하지 않으면 카카오 또는 전화로 문의해 주세요.',
+t2:'객실 상태 확인', d2:'퇴실 전 객실을 확인해 주세요', cOk:'이상 없음', cOkS:'파손·분실·오염 없음', cWn:'파손·분실 있음', cWnS:'내용을 아래에 기재해 주세요',
+lDetail:'상세 내용', pDetail:'파손·분실 내용을 간략히 적어주세요', eCondition:'객실 상태를 선택해 주세요.',
+t3:'흡연 확인', d3:'객실 내 흡연 여부를 확인해 주세요', sOk:'흡연 없음', sOkS:'객실 내 흡연하지 않았습니다', sWn:'흡연 있음', sWnS:'클리닝 실비가 정산됩니다 (최대 30만원)', eSmoking:'흡연 여부를 선택해 주세요.',
+t4:'만족도', d4:'이번 숙박은 어떠셨나요?', starHint:'별점을 선택해 주세요', starAria:'{n}점', lCom:'한마디', optB:'선택', pCom:'좋은 점, 아쉬운 점 무엇이든 자유롭게 남겨주세요',
+bnL:'다음', bsL:'체크아웃 완료하기', back:'이전', ltxt:'체크아웃 처리 중...',
+errSubmit:'제출 중 오류가 발생했습니다. 다시 시도해 주세요.',
+cT:'체크아웃 완료', cD:'이용해 주셔서 진심으로 감사드립니다.<br>또 다시 찾아주실 날을 기다리겠습니다.',
+se:'퇴실 기록', sk1:'호실', sk2:'기록 시각', rvT:'소중한 리뷰를 남겨주세요', gGs:'Google 리뷰', kGs:'1:1 채팅 상담', cK:'카카오톡', cK2:'카카오', cL:'문의 연락처',
+rcT:'접수증', rcN:'입력', rcK:['성명','객실','상태','흡연','만족도']
+},
+en: {
+hT:'Safe travels', hS:'Mobile Check-out',
+t1:'Guest Verification', d1:'Please enter your name and select your room number', lName:'Guest Name', pName:'Full name', eName:'Please enter your name.',
+lFloor:'Floor', lRoom:'Room Number', eRoom:'Please select your room number.',
+selFloor:'Select floor', selFloorFirst:'Select a floor first', selRoom:'Select room', floorSfx:'F',
+roomLoading:'Loading room list...',
+roomFallback:"The live room list is unavailable, so a saved list is being used. It may include rooms that are out of service. If you are unsure, please contact us via KakaoTalk or phone.",
+t2:'Room Condition', d2:'Please inspect your room before leaving', cOk:'No issues', cOkS:'No damage, loss, or contamination', cWn:'Damage or loss found', cWnS:'Please describe below',
+lDetail:'Details', pDetail:'Please briefly describe the damage or loss', eCondition:'Please select a room condition.',
+t3:'Smoking Confirmation', d3:'Please confirm smoking status in the room', sOk:'No smoking', sOkS:'I did not smoke in the room', sWn:'Smoking occurred', sWnS:'Cleaning charged at actual cost, up to KRW 300,000', eSmoking:'Please select smoking status.',
+t4:'Your Experience', d4:'How was your stay?', starHint:'Rate your stay (optional)', starAria:'{n} of 5', lCom:'Comments', optB:'Optional', pCom:'Feel free to share any feedback',
+bnL:'Next', bsL:'Complete Check-out', back:'Back', ltxt:'Processing check-out...',
+errSubmit:'An error occurred. Please try again.',
+cT:'Check-out Complete', cD:'Thank you so much for your stay.<br>We look forward to welcoming you again.',
+se:'Check-out Record', sk1:'Room', sk2:'Recorded at', rvT:'Please leave us a review', gGs:'Google Review', kGs:'1:1 chat', cK:'KakaoTalk', cK2:'KakaoTalk', cL:'Contact Us',
+rcT:'Receipt', rcN:'entered', rcK:['Name','Room','Condition','Smoking','Rating']
+},
+zh: {
+hT:'一路平安', hS:'Mobile Check-out · 手机退房',
+t1:'住客确认', d1:'请输入姓名并选择房间号', lName:'预订人姓名', pName:'请输入姓名', eName:'请输入姓名。',
+lFloor:'楼层', lRoom:'房间号', eRoom:'请选择房间号。',
+selFloor:'选择楼层', selFloorFirst:'请先选择楼层', selRoom:'选择房间', floorSfx:'层',
+roomLoading:'正在加载房间列表…',
+roomFallback:'无法获取实时房间列表，正在使用已保存的列表。其中可能包含无法使用的房间，如有疑问请通过KakaoTalk或电话联系我们。',
+t2:'客房状况', d2:'退房前请检查客房', cOk:'无异常', cOkS:'无损坏、遗失或污染', cWn:'有损坏或遗失', cWnS:'请在下方填写详情',
+lDetail:'详细内容', pDetail:'请简要说明损坏或遗失情况', eCondition:'请选择客房状况。',
+t3:'吸烟确认', d3:'请确认客房内是否吸烟', sOk:'未吸烟', sOkS:'我未在客房内吸烟', sWn:'有吸烟', sWnS:'按实际清洁费用结算，最高30万韩元', eSmoking:'请选择是否吸烟。',
+t4:'住宿体验', d4:'本次住宿感觉如何？', starHint:'请为本次住宿打分（选填）', starAria:'{n}分', lCom:'留言', optB:'选填', pCom:'优点或不足，欢迎自由留言',
+bnL:'下一步', bsL:'完成退房', back:'上一步', ltxt:'正在办理退房…',
+errSubmit:'提交时出现错误，请重试。',
+cT:'退房完成', cD:'衷心感谢您的入住。<br>期待您再次光临。',
+se:'退房记录', sk1:'房间', sk2:'记录时间', rvT:'欢迎留下宝贵评价', gGs:'Google 评价', kGs:'1:1聊天咨询', cK:'KakaoTalk', cK2:'KakaoTalk', cL:'咨询联系方式',
+rcT:'登记单', rcN:'已填', rcK:['姓名','房间','客房','吸烟','评分']
+}
 };
 
+const STAR_LABELS = {
+ko: ['','아쉬웠어요','부족했어요','괜찮았어요','좋았어요','최고였어요'],
+en: ['','Disappointing','Below average','Okay','Good','Excellent'],
+zh: ['','不太满意','有待改进','还可以','很好','非常棒']
+};
+// 값(시트 기록용 한글 상수) → 화면 표시 키
+const VAL_KEY = { '이상없음':'cOk', '파손·분실있음':'cWn', '흡연없음':'sOk', '흡연있음':'sWn' };
+
 // ── LANG
-function setLang(lang) {
-state.lang = lang;
-document.querySelectorAll('.t[data-ko]').forEach(el => {
-el.innerHTML = el.getAttribute('data-' + lang);
+function initLang() {
+let l = null;
+try { l = localStorage.getItem('hg_lang'); } catch (e) {}
+if (l !== 'ko' && l !== 'en' && l !== 'zh') {
+const b = navigator.language || '';
+l = b.indexOf('ko') === 0 ? 'ko' : (b.indexOf('zh') === 0 ? 'zh' : 'en');
+}
+try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ko' || q === 'en' || q === 'zh') l = q; } catch (e) {}
+return l;
+}
+
+function setLang(l) {
+lang = l;
+['ko', 'en', 'zh'].forEach(k => {
+const b = $('b' + k.toUpperCase());
+if (b) { b.className = 'lbtn' + (l === k ? ' on' : ''); b.setAttribute('aria-pressed', l === k ? 'true' : 'false'); }
 });
-document.getElementById('btn-ko').classList.toggle('active', lang === 'ko');
-document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-updateStarLabel();
+document.documentElement.lang = l;
+try { localStorage.setItem('hg_lang', l); } catch (e) {}
+applyT();
+}
+
+function applyT() {
+const t = T[lang];
+document.querySelectorAll('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (t[k] !== undefined) el.innerHTML = t[k]; });
+document.querySelectorAll('[data-ph]').forEach(el => { const k = el.getAttribute('data-ph'); if (t[k] !== undefined) el.placeholder = t[k]; });
+const bp = $('bp'); if (bp) bp.setAttribute('aria-label', t.back);
+document.querySelectorAll('.sbtn').forEach((b, i) => b.setAttribute('aria-label', t.starAria.replace('{n}', i + 1)));
+$('ltxt').textContent = t.ltxt;
+renderRoomSelects();
 updateRoomLoadNote();
+updateStarLabel();
+renderSuccess();
+upRc();
 }
 
 // ── ROOM LIST (실시간 API → 실패 시 폴백)
@@ -698,7 +551,7 @@ Object.values(byFloor).forEach(arr => arr.sort());
 state.roomsByFloor = byFloor;
 state.roomSet = roomSet;
 state.roomsSource = 'live';
-console.info('[checkout] 객실 목록 실시간 로드 성공. broken 제외 ' + skippedBroken + '실.');
+console.info('[checkout] 객실 목록 실시간 로드 성공. broken·office 제외 ' + skippedBroken + '실.');
 } catch (e) {
 console.error('[checkout] getRooms 실시간 조회 실패, 폴백 사용:', e);
 // 폴백에는 broken 필터링을 적용할 수 없음(정적 데이터라 현재 상태를 모름) — 알려진 리스크
@@ -706,176 +559,176 @@ state.roomsByFloor = ROOMS_BY_FLOOR_FALLBACK;
 state.roomSet = new Set(Object.values(ROOMS_BY_FLOOR_FALLBACK).flat());
 state.roomsSource = 'fallback';
 }
-populateFloorSelect();
+renderRoomSelects();
 updateRoomLoadNote();
 }
 
 function updateRoomLoadNote() {
-const note = document.getElementById('room-load-note');
+const note = $('room-load-note');
 if (!note) return;
-if (state.roomsSource === 'live') {
-note.classList.remove('warn');
-note.innerHTML = state.lang === 'ko'
-? '객실 목록을 실시간으로 불러왔습니다.'
-: 'Room list loaded in real time.';
-} else if (state.roomsSource === 'fallback') {
-note.classList.add('warn');
-note.innerHTML = state.lang === 'ko'
-? '⚠ 실시간 목록을 불러오지 못해 저장된 목록을 사용 중입니다. 고장 객실이 포함될 수 있으니 프런트에 문의해 주세요.'
-: '⚠ Live room list unavailable — using a saved list. It may include out-of-service rooms; please contact the front desk if unsure.';
-} else {
-note.classList.remove('warn');
-note.innerHTML = state.lang === 'ko' ? '객실 목록을 불러오는 중...' : 'Loading room list...';
-}
+const t = T[lang];
+note.classList.toggle('warn', state.roomsSource === 'fallback');
+if (state.roomsSource === 'fallback') note.textContent = t.roomFallback;
+else if (state.roomsSource === 'live') note.textContent = ''; // 정상일 때는 손님에게 알릴 필요 없음
+else note.textContent = t.roomLoading;
 }
 
-function populateFloorSelect() {
-const floorSel = document.getElementById('inp-floor');
-const roomSel = document.getElementById('inp-room');
+function opt(value, text) {
+const o = document.createElement('option');
+o.value = value; o.textContent = text;
+return o;
+}
+
+// 층·객실 선택지를 (재)생성. 언어 전환 시에도 선택값을 유지함
+function renderRoomSelects() {
+const t = T[lang], fs = $('inp-floor');
 const floors = Object.keys(state.roomsByFloor).sort((a, b) => Number(a) - Number(b));
-
-floorSel.innerHTML = '<option value="">' + (state.lang === 'ko' ? '층 선택' : 'Select floor') + '</option>';
-floors.forEach(f => {
-const opt = document.createElement('option');
-opt.value = f;
-opt.textContent = f + (state.lang === 'ko' ? '층' : 'F');
-floorSel.appendChild(opt);
-});
-floorSel.disabled = floors.length === 0;
-roomSel.disabled = true;
-roomSel.innerHTML = '<option value="">' + (state.lang === 'ko' ? '층을 먼저 선택하세요' : 'Select a floor first') + '</option>';
-
-floorSel.onchange = () => populateRoomSelect(floorSel.value);
-roomSel.onchange = () => {
-state.room = roomSel.value;
-document.getElementById('err-room').classList.remove('show');
-};
+const prevFloor = fs.value;
+fs.innerHTML = '';
+fs.appendChild(opt('', floors.length ? t.selFloor : '…'));
+floors.forEach(f => fs.appendChild(opt(f, f + t.floorSfx)));
+fs.disabled = floors.length === 0;
+if (prevFloor && state.roomsByFloor[prevFloor]) fs.value = prevFloor;
+fillRooms(fs.value, $('inp-room').value);
 }
 
-function populateRoomSelect(floor) {
-const roomSel = document.getElementById('inp-room');
-roomSel.innerHTML = '';
-state.room = '';
+function fillRooms(floor, keep) {
+const t = T[lang], rs = $('inp-room');
+rs.innerHTML = '';
 if (!floor || !state.roomsByFloor[floor]) {
-roomSel.innerHTML = '<option value="">' + (state.lang === 'ko' ? '층을 먼저 선택하세요' : 'Select a floor first') + '</option>';
-roomSel.disabled = true;
+rs.appendChild(opt('', t.selFloorFirst));
+rs.disabled = true;
+state.room = '';
 return;
 }
-roomSel.innerHTML = '<option value="">' + (state.lang === 'ko' ? '객실 선택' : 'Select room') + '</option>';
-state.roomsByFloor[floor].forEach(roomNo => {
-const opt = document.createElement('option');
-opt.value = roomNo;
-opt.textContent = roomNo;
-roomSel.appendChild(opt);
-});
-roomSel.disabled = false;
+rs.appendChild(opt('', t.selRoom));
+state.roomsByFloor[floor].forEach(no => rs.appendChild(opt(no, no)));
+rs.disabled = false;
+if (keep && state.roomsByFloor[floor].indexOf(keep) > -1) rs.value = keep;
+state.room = rs.value;
 }
+
+$('inp-floor').addEventListener('change', () => { fillRooms($('inp-floor').value, ''); roomErr(false); upRc(); });
+$('inp-room').addEventListener('change', () => { state.room = $('inp-room').value; roomErr(false); upRc(); });
+$('inp-name').addEventListener('input', () => { showErr('inp-name', 'eName', false); upRc(); });
+$('inp-comment').addEventListener('input', upRc);
+
+// ── 오류 표시
+function showErr(inputId, errId, on) {
+const e = $(errId); if (e) e.classList.toggle('on', on);
+if (inputId) {
+const i = $(inputId);
+if (i) { i.classList.toggle('err', on); if (on) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid'); }
+}
+}
+function roomErr(on) { showErr('inp-floor', 'eRoom', on); showErr('inp-room', 'eRoom', on); }
 
 // ── OPTION SELECT
 function selOpt(group, el) {
-const isWarn = el.dataset.val === '파손·분실있음' || el.dataset.val === '흡연있음';
-document.getElementById(group + '-group').querySelectorAll('.opt-item').forEach(o => {
-o.classList.remove('selected', 'selected-warn');
+document.getElementById(group + '-group').querySelectorAll('.opt').forEach(o => {
+o.classList.remove('on');
+o.setAttribute('aria-checked', 'false');
 });
-el.classList.add(isWarn ? 'selected-warn' : 'selected');
+el.classList.add('on');
+el.setAttribute('aria-checked', 'true');
 state[group] = el.dataset.val;
-document.getElementById('err-' + group).classList.remove('show');
-if (group === 'condition') {
-document.getElementById('condition-detail').classList.toggle('show', state.condition === '파손·분실있음');
-}
+$('e' + group.charAt(0).toUpperCase() + group.slice(1)).classList.remove('on');
+if (group === 'condition') $('condition-detail').classList.toggle('show', state.condition === COND_WARN);
+upRc();
 }
 
 // ── STAR
 function setStar(n) {
 state.star = n;
-document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < n));
+document.querySelectorAll('.sbtn').forEach((s, i) => {
+s.classList.toggle('lit', i < n);
+s.setAttribute('aria-checked', i === n - 1 ? 'true' : 'false');
+});
 updateStarLabel();
+upRc();
 }
 function updateStarLabel() {
-const lbl = document.getElementById('star-label');
-if (state.star > 0) {
-lbl.textContent = starLabels[state.lang][state.star];
-} else {
-lbl.innerHTML = `<span class="t" data-ko="별점을 선택해 주세요 (선택)" data-en="Rate your stay (optional)">${state.lang === 'ko' ? '별점을 선택해 주세요 (선택)' : 'Rate your stay (optional)'}</span>`;
-}
+$('star-label').textContent = state.star > 0 ? STAR_LABELS[lang][state.star] : T[lang].starHint;
 }
 
 // ── TOAST
-function showToast(msg, isErr) {
-const t = document.getElementById('toast');
+function showToast(msg) {
+const t = $('toast');
 t.textContent = msg;
-t.className = 'toast' + (isErr ? ' error' : '') + ' show';
-setTimeout(() => t.classList.remove('show'), 2800);
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
 // ── PROGRESS
-function updateProgress() {
-for (let i = 1; i <= 4; i++) {
-const dot = document.getElementById('dot-' + i);
-dot.className = 'sdot';
-dot.textContent = i;
-if (i < state.step) { dot.classList.add('done'); dot.textContent = '✓'; }
-else if (i === state.step) { dot.classList.add('act'); }
-if (i < 4) document.getElementById('line-' + i).classList.toggle('done', i < state.step);
+function upProg() {
+for (let i = 1; i <= TOTAL; i++) {
+$('d' + i).className = 'sdot' + (i < state.step ? ' done' : (i === state.step ? ' act' : ''));
 }
-document.getElementById('sL').textContent = state.step;
-document.getElementById('pB').style.width = (state.step / 4 * 100).toFixed(1) + '%';
+$('sL').textContent = 'Step ' + state.step;
+$('bp').style.display = state.step > 1 ? 'flex' : 'none';
+const last = state.step === TOTAL;
+$('bn').style.display = last ? 'none' : 'flex';
+$('bs').style.display = last ? 'flex' : 'none';
+document.body.setAttribute('data-step', String(state.step));
+upRc();
 }
 
 // ── VALIDATE
 function validate(step) {
 if (step === 1) {
-let ok = true;
-const name = document.getElementById('inp-name').value.trim();
-if (!name) { document.getElementById('err-name').classList.add('show'); ok = false; }
-else { document.getElementById('err-name').classList.remove('show'); state.name = name; }
+let ok = true, first = null;
+const nameEl = $('inp-name'), name = nameEl.value.trim();
+if (!name) { showErr('inp-name', 'eName', true); ok = false; first = nameEl; }
+else { showErr('inp-name', 'eName', false); state.name = name; }
 
-const room = document.getElementById('inp-room').value.trim();
+const room = $('inp-room').value.trim();
 // roomSet이 비어있는 극단적 실패 상황(폴백까지 실패)에 대비해 room 값 자체와 형식만이라도 검증
 if (!room || (state.roomSet.size > 0 && !state.roomSet.has(room))) {
-document.getElementById('err-room').classList.add('show'); ok = false;
-} else {
-document.getElementById('err-room').classList.remove('show'); state.room = room;
-}
+roomErr(true); ok = false;
+if (!first) first = $('inp-floor').value ? $('inp-room') : $('inp-floor');
+} else { roomErr(false); state.room = room; }
+if (first) first.focus();
 return ok;
 }
 if (step === 2) {
-if (!state.condition) { document.getElementById('err-condition').classList.add('show'); return false; }
-document.getElementById('err-condition').classList.remove('show');
-state.conditionDetail = document.getElementById('inp-condition-detail').value.trim();
+if (!state.condition) { $('eCondition').classList.add('on'); return false; }
+$('eCondition').classList.remove('on');
+// 파손·분실 있음을 고른 경우에만 상세 내용을 보냄 (선택을 바꿨을 때 이전에 적은 글이 딸려 가지 않도록)
+state.conditionDetail = state.condition === COND_WARN ? $('inp-condition-detail').value.trim() : '';
 return true;
 }
 if (step === 3) {
-if (!state.smoking) { document.getElementById('err-smoking').classList.add('show'); return false; }
-document.getElementById('err-smoking').classList.remove('show');
+if (!state.smoking) { $('eSmoking').classList.add('on'); return false; }
+$('eSmoking').classList.remove('on');
 return true;
 }
 return true;
 }
 
 // ── NAVIGATION
-function goNext(step) {
-if (!validate(step)) return;
-goToStep(step + 1);
+function goNext() { if (!validate(state.step)) return; goToStep(state.step + 1); }
+function goPrev() { goToStep(state.step - 1); }
+function goToStep(n) {
+if (n < 1 || n > TOTAL) return;
+$('s' + state.step).classList.remove('act');
+state.step = n;
+const sec = $('s' + n);
+if (sec) {
+sec.classList.add('act');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+const h = $('t' + n); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
 }
-function goPrev(step) { goToStep(step - 1); }
-function goToStep(step) {
-document.getElementById('sec-' + state.step).classList.remove('active');
-state.step = step;
-const sec = document.getElementById('sec-' + step);
-if (sec) { sec.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-updateProgress();
+upProg();
 }
 
 // ── SUBMIT
 async function submitForm() {
-state.comment = document.getElementById('inp-comment').value.trim();
-const btn = document.getElementById('btn-submit');
-btn.disabled = true;
-btn.innerHTML = '<span class="spinner"></span><span class="t" data-ko="제출 중..." data-en="Submitting...">제출 중...</span>';
-
-const now = new Date();
-const ts = now.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }); // 성공화면 표시 전용 — 시트 기록은 GAS 서버사이드 타임스탬프 사용
+if (submitting) return; // 중복 제출 방지
+state.comment = $('inp-comment').value.trim();
+submitting = true;
+$('bs').disabled = true;
+$('lo').classList.add('on');
 
 const payload = {
 type: 'checkout',
@@ -887,6 +740,7 @@ smokingCheck: state.smoking,
 rating: state.star || '',
 reviewText: state.comment || ''
 };
+if (IS_DEV) payload.isTest = 'Y'; // DEV·로컬에서만 테스트 시트로 분리, PROD는 항상 미전송
 
 try {
 await fetch(GAS_URL, {
@@ -894,30 +748,73 @@ method: 'POST', mode: 'no-cors',
 headers: { 'Content-Type': 'text/plain' },
 body: JSON.stringify(payload)
 });
-showSuccess(ts);
+showSuccess();
 } catch (e) {
 console.error(e);
-btn.disabled = false;
-btn.innerHTML = `<span class="t" data-ko="체크아웃 완료하기" data-en="Complete Check-out">${state.lang === 'ko' ? '체크아웃 완료하기' : 'Complete Check-out'}</span>`;
-showToast(state.lang === 'ko' ? '제출 중 오류가 발생했습니다. 다시 시도해 주세요.' : 'An error occurred. Please try again.', true);
+showToast(T[lang].errSubmit);
+} finally {
+submitting = false;
+$('bs').disabled = false;
+$('lo').classList.remove('on');
 }
 }
 
 // ── SUCCESS
-function showSuccess(ts) {
-document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
-document.querySelector('.prog-wrap').style.display = 'none';
-const ss = document.getElementById('success-screen');
-ss.classList.add('show');
-document.getElementById('success-room').textContent = state.room;
-document.getElementById('success-time').textContent = ts;
+function fmtTs(d) {
+// 성공화면 표시 전용 — 시트 기록은 GAS 서버사이드 타임스탬프 사용
+try { return d.toLocaleString(LOC[lang], { timeZone: 'Asia/Seoul' }); } catch (e) { return d.toISOString(); }
+}
+function renderSuccess() {
+if (!finished) return;
+$('sv1').textContent = state.room || '—';
+$('sv2').textContent = doneAt ? fmtTs(doneAt) : '';
+}
+function showSuccess() {
+finished = true;
+doneAt = new Date();
+document.querySelectorAll('.sec').forEach(s => s.classList.remove('act'));
+$('nav').style.display = 'none';
+document.body.setAttribute('data-step', 'done');
+renderSuccess();
+$('cw').classList.add('on');
 window.scrollTo({ top: 0, behavior: 'smooth' });
+const h = $('cT'); if (h) h.focus({ preventScroll: true });
+}
+
+// ── 접수증(읽기 전용): 입력값을 표시만 하며 상태·전송 값은 변경하지 않음
+function upRc() {
+const box = $('rc');
+if (!box || finished) return;
+const t = T[lang];
+const label = v => (VAL_KEY[v] ? t[VAL_KEY[v]] : v);
+const vals = [
+$('inp-name').value.trim(),
+$('inp-room').value,
+label(state.condition),
+label(state.smoking),
+state.star > 0 ? state.star + ' / 5' : ''
+];
+let n = 0;
+for (let i = 1; i <= 5; i++) {
+const cell = $('rc' + i), v = vals[i - 1], s = Number(cell.getAttribute('data-s'));
+const show = state.step >= s && !!v;
+cell.className = 'rcell' + (s === state.step ? ' cur' : '');
+cell.querySelector('.rk').textContent = t.rcK[i - 1];
+const rv = cell.querySelector('.rv');
+rv.textContent = show ? v : '—';
+rv.className = 'rv' + (show ? '' : ' em');
+if (show) n++;
+}
+$('rcT').textContent = t.rcT;
+$('rcS').textContent = n + ' / 5 ' + t.rcN;
+box.setAttribute('aria-label', t.rcT);
 }
 
 // ── INIT
-updateProgress();
-setLang('ko');
+upProg();
+setLang(initLang());
 loadRooms();
+setInterval(applyPhase, 60000);
 </script>
 </body>
 </html>
