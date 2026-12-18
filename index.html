@@ -527,7 +527,7 @@ return null; // 예상 밖 포맷 — 이 방은 목록에서 제외 (방어적 
 
 async function loadRooms() {
 try {
-const res = await fetch(HOUSEKEEPING_API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getRooms' }) });
+const res = await fetch(HOUSEKEEPING_API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getRoomList' }) });
 if (!res.ok) throw new Error('HTTP ' + res.status);
 const data = await res.json();
 if (!data || data.ok !== true || !Array.isArray(data.rooms)) throw new Error('invalid response shape');
